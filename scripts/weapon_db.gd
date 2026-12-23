@@ -36,10 +36,14 @@ static func texture(index: int) -> Texture2D:
 	return load("res://assets/PNG/Weapons/Tiles/tile_%04d.png" % index) as Texture2D
 
 
+static func guard(weapon: Dictionary) -> float:
+	return 0.4 if str(weapon.get("kind", "")) == "melee" else 0.0
+
+
 static func stat_line(weapon: Dictionary) -> String:
 	var rate := 1.0 / float(weapon["cooldown"])
 	if weapon["kind"] == "melee":
-		return "Melee  ·  %d dmg  ·  %.1f /s" % [int(weapon["damage"]), rate]
+		return "Melee  ·  %d dmg  ·  %.1f /s\n%d%% less damage taken" % [int(weapon["damage"]), rate, int(round(guard(weapon) * 100.0))]
 	var rounds := "%d rnd" % int(weapon["mag"])
 	if int(weapon["pellets"]) > 1:
 		return "%d pellets  ·  %d dmg  ·  %.1f /s  ·  %s" % [int(weapon["pellets"]), int(weapon["damage"]), rate, rounds]

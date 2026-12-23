@@ -58,6 +58,10 @@ func _ready() -> void:
 	choice = ChoiceLayer.new()
 	choice.picked.connect(_on_card_picked)
 	add_child(choice)
+	var pause := PauseLayer.new()
+	pause.toggled.connect(_on_pause_toggled)
+	pause.menu_requested.connect(_to_menu)
+	add_child(pause)
 
 	player = Player.new()
 	player.health_changed.connect(_on_health)
@@ -66,6 +70,7 @@ func _ready() -> void:
 	player.ammo_changed.connect(_refresh_hud)
 	player.position = arena.player_spawn()
 	entities.add_child(player)
+	arena.update_flow(player.global_position)
 
 	crosshair = Sprite2D.new()
 	crosshair.texture = WeaponDB.texture(35)
@@ -94,6 +99,7 @@ func _process(delta: float) -> void:
 		return
 	time_alive += delta
 	spawn_acc += delta
+	arena.update_flow(player.global_position)
 	var interval := clampf(1.5 - _heat() * 0.11, 0.28, 1.5)
 	var cap := clampi(5 + int(_heat() * 1.7), 5, 24)
 	if spawn_acc >= interval and _alive_enemies() < cap:
@@ -188,6 +194,11 @@ func _on_weapon(_weapon: Dictionary) -> void:
 	_refresh_hud()
 
 
+func _on_pause_toggled(open: bool) -> void:
+	if crosshair:
+		crosshair.visible = not open
+
+
 func _on_died() -> void:
 	if over:
 		return
@@ -277,7 +288,7 @@ func _refresh_hud() -> void:
 	heat_label.text = "Heat %d" % int(_heat())
 	weapon_label.text = str(player.weapon["name"])
 	if str(player.weapon.get("kind", "")) == "melee":
-		ammo_label.text = "Melee"
+		ammo_label.text = "Melee  ·  %d%% less damage taken" % int(round(WeaponDB.guard(player.weapon) * 100.0))
 		ammo_label.add_theme_color_override("font_color", UIKit.SAND)
 	elif player.reload_left > 0.0:
 		ammo_label.text = "Reloading"
@@ -341,7 +352,7 @@ func _build_hud() -> void:
 	spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	column.add_child(spacer)
 
-	hint_label = UIKit.label("WASD move      mouse aim      hold to fire      R reload", 14, UIKit.PAPER)
+	hint_label = UIKit.label("WASD move      mouse aim      hold to fire      R reload      Esc pause", 14, UIKit.PAPER)
 	hint_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	column.add_child(hint_label)
 

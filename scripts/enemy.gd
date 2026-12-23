@@ -23,6 +23,9 @@ var walk_time := 0.0
 var sprite: Sprite2D
 var _frames: Array[Texture2D] = []
 var _strafe := 1.0
+var _arena: ArenaMap
+var _sight := true
+var _sight_timer := 0.0
 
 
 func configure(next_kind: Dictionary, next_target: Node2D, heat_value: float) -> void:
@@ -30,7 +33,7 @@ func configure(next_kind: Dictionary, next_target: Node2D, heat_value: float) ->
 	target = next_target
 	heat = heat_value
 	var hp_scale := 1.0 + heat * 0.13
-	var speed_scale := minf(1.0 + heat * 0.04, 1.38)
+	var speed_scale := minf(1.0 + heat * 0.03, 1.22)
 	max_hp = float(kind["hp"]) * hp_scale
 	hp = max_hp
 	speed = float(kind["speed"]) * speed_scale
@@ -47,6 +50,8 @@ func _ready() -> void:
 		queue_free()
 		return
 	add_to_group("enemies")
+	_arena = get_tree().get_first_node_in_group("arena") as ArenaMap
+	_sight_timer = randf() * 0.15
 	collision_layer = Layers.ENEMY
 	collision_mask = Layers.WORLD
 	motion_mode = MOTION_MODE_FLOATING
@@ -87,7 +92,14 @@ func _physics_process(delta: float) -> void:
 		var to: Vector2 = target.global_position - global_position
 		var dist := to.length()
 		var dir := to / dist if dist > 0.01 else Vector2.RIGHT
-		if bool(kind["ranged"]):
+		_sight_timer -= delta
+		if _sight_timer <= 0.0:
+			_sight_timer = 0.15
+			_sight = _arena == null or _arena.clear_line(global_position, target.global_position, 7.0 * float(kind["scale"]))
+		if not _sight:
+			var path := _arena.flow_dir(global_position)
+			steer = path if path != Vector2.ZERO else dir
+		elif bool(kind["ranged"]):
 			if dist < 72.0:
 				steer = -dir
 			elif dist < 148.0:
