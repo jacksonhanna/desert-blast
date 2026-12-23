@@ -112,7 +112,7 @@ func add_ammo(amount: int) -> bool:
 func hurt(amount: float) -> bool:
 	if dead or hurt_lock > 0.0:
 		return false
-	hp = maxf(0.0, hp - amount)
+	hp = maxf(0.0, hp - amount * (1.0 - WeaponDB.guard(weapon)))
 	hurt_lock = 0.1
 	flash = 0.12
 	shake = maxf(shake, 4.0)

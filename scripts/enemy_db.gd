@@ -26,15 +26,15 @@ static func roll(rng: RandomNumberGenerator, heat: float) -> Dictionary:
 
 
 static func dustpup() -> Dictionary:
-	return _kind("dustpup", [4, 5, 6], 22, 64, 9, 4, 13, 1.0, false, 1.6, "hurt-a")
+	return _kind("dustpup", [4, 5, 6], 22, 50, 9, 4, 13, 1.0, false, 1.6, "hurt-a")
 
 
 static func bandit() -> Dictionary:
-	return _kind("bandit", [8, 9, 10], 30, 88, 12, 6, 13, 1.0, false, 1.6, "hurt-a")
+	return _kind("bandit", [8, 9, 10], 30, 66, 12, 6, 13, 1.0, false, 1.6, "hurt-a")
 
 
 static func spitter() -> Dictionary:
-	return _kind("spitter", [0, 1, 2], 26, 54, 8, 7, 13, 1.0, true, 1.55, "hurt-a")
+	return _kind("spitter", [0, 1, 2], 26, 46, 8, 7, 13, 1.0, true, 1.55, "hurt-a")
 
 
 static func brute() -> Dictionary:
